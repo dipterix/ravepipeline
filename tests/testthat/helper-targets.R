@@ -1,5 +1,5 @@
-# Helpers for the `targets` tests: test-targets-api.R, test-targets-contract.R
-# and test-pipeline-targets.R.
+# Helpers for the `targets` tests: test-targets-api.R, test-targets-contract.R,
+# test-pipeline-targets.R and test-pipeline-errors.R.
 #
 # Those tests run on CRAN on purpose. ravepipeline depends on how `targets`
 # builds, stores and reads pipelines; when a `targets` release changes that,
@@ -116,12 +116,15 @@ read_trusted <- function(name, ...) {
 }
 
 # The specification of one pipeline target, as `rave_knitr_build()` takes it.
-# Explicit `deps` mean neither `knitr`, `pandoc` nor `globals` is needed.
-pipeline_spec <- function(export, code, deps = character(0)) {
-  list(
+# Explicit `deps` mean neither `knitr`, `pandoc` nor `globals` is needed. A
+# `pattern` such as "map(x)" makes the target dynamic.
+pipeline_spec <- function(export, code, deps = character(0), pattern = NULL) {
+  spec <- list(
     export = export, code = code, deps = deps, language = "R",
     label = export, cue = "thorough"
   )
+  spec$pattern <- pattern
+  spec
 }
 
 # Targets of a small pipeline. `input_data` and `plot_data` use the default
@@ -172,4 +175,73 @@ with_user_bare_pipeline <- function(fun, specs = bare_pipeline_specs()) {
   with_temp_user_dirs(with_targets_user_env(
     with_bare_pipeline(fun, specs = specs)
   ))
+}
+
+# Runs a pipeline in this R session without output, as RAVE modules often do
+run_vanilla <- function(pipe_dir, ...) {
+  quietly(pipeline_run_bare(pipe_dir, scheduler = "none", type = "vanilla", ...))
+}
+
+# The variables that a pipeline run sets only while it runs
+envvars_after_run <- function() {
+  Sys.getenv(c("TAR_ASK", "RAVE_PIPELINE_ACTIVE"), unset = NA)
+}
+
+# The error that `expr` raises, or `NULL` when it raises none. Output and
+# messages are dropped.
+catch_error <- function(expr) {
+  tryCatch({
+    quietly(expr)
+    NULL
+  }, error = function(e) {
+    e
+  })
+}
+
+# Expects `error` to be an error whose message contains `target_message`, the
+# message of the error raised inside a target. `label` names the way the
+# pipeline ran, or the failing target; a failure shows both messages.
+expect_target_error <- function(error, target_message, label) {
+  if (!inherits(error, "error")) {
+    got <- if (is.null(error)) "NULL" else paste(class(error), collapse = "/")
+    testthat::expect(FALSE, sprintf(
+      "%s: no error (got %s), so the error of the target is lost.\n  Target error: %s",
+      label, got, target_message
+    ))
+    return(invisible(error))
+  }
+  message <- conditionMessage(error)
+  testthat::expect(
+    grepl(target_message, message, fixed = TRUE),
+    sprintf(
+      "%s: the error does not carry the error of the target.\n  Target error:   %s\n  Pipeline error: %s",
+      label, target_message, message
+    )
+  )
+  invisible(error)
+}
+
+# Waits until `promise` is fulfilled or rejected, at most `timeout` seconds,
+# and returns its `state` ("fulfilled", "rejected" or still "pending") with its
+# `value` or `reason`. The callbacks of `promises` run in the event loop of
+# `later`, which this runs.
+settle_promise <- function(promise, timeout = 60) {
+  out <- new.env(parent = emptyenv())
+  out$state <- "pending"
+  promises::then(
+    promise,
+    onFulfilled = function(value) {
+      out$value <- value
+      out$state <- "fulfilled"
+    },
+    onRejected = function(reason) {
+      out$reason <- reason
+      out$state <- "rejected"
+    }
+  )
+  deadline <- Sys.time() + timeout
+  while (identical(out$state, "pending") && Sys.time() < deadline) {
+    later::run_now(0.05)
+  }
+  as.list(out)
 }

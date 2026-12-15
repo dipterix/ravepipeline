@@ -5,14 +5,6 @@
 # purpose: when a `targets` release breaks how RAVE pipelines run, its
 # reverse-dependency check fails here.
 
-run_vanilla <- function(pipe_dir, ...) {
-  quietly(pipeline_run_bare(pipe_dir, scheduler = "none", type = "vanilla", ...))
-}
-
-envvars_after_run <- function() {
-  Sys.getenv(c("TAR_ASK", "RAVE_PIPELINE_ACTIVE"), unset = NA)
-}
-
 test_that("pipeline_run_bare() returns the values, and pipeline_read() reads them back", {
   res <- with_user_bare_pipeline(function(pipe_dir) {
     wd <- getwd()
@@ -105,19 +97,6 @@ test_that("PipelineTools runs, reads and evaluates a pipeline", {
   expect_equal(res$summary$errored, 0)
   expect_s3_class(res$result_table, "data.frame")
   expect_true(all(c("input_data", "plot_data") %in% res$result_table$name))
-})
-
-test_that("a failing target stops pipeline_run_bare() with the error of the target", {
-  specs <- bare_pipeline_specs(
-    pipeline_spec("bad", "bad <- stop(\"ravepipeline-boom-xyz\")")
-  )
-  res <- with_user_bare_pipeline(specs = specs, function(pipe_dir) {
-    error <- tryCatch(run_vanilla(pipe_dir), error = function(e) e)
-    list(error = error, after = envvars_after_run())
-  })
-  expect_s3_class(res$error, "error")
-  expect_match(conditionMessage(res$error), "ravepipeline-boom-xyz", fixed = TRUE)
-  expect_identical(unname(res$after), c(NA_character_, NA_character_))
 })
 
 test_that("pipeline_vartable() and related functions describe a pipeline", {
