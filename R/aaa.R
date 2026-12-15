@@ -150,7 +150,7 @@ ravepipeline_finalize_installation <- function(
 
   if (file.exists(cache_path)) {
     fs <- list.dirs(cache_path, full.names = FALSE, recursive = FALSE)
-    fs <- fs[grepl("^session-[0-9]{6}-[0-9]{6}-[a-zA-Z]+-[A-Z0-9]{4}$", fs)]
+    fs <- fs[grepl("^session-[0-9]{6}-[0-9]{6}-[+-]{0,}[^\\-]+-[A-Z0-9]{4}$", fs)]
 
     if (length(fs)) {
       for (path in file.path(cache_path, fs)) {
