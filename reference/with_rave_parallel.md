@@ -105,8 +105,8 @@ res <- lapply_jobs(1:5, function(x, ...) {
 
 simplify2array(res)
 #>       [,1] [,2] [,3] [,4] [,5]
-#> child 6883 6883 6883 6883 6883
-#> main  6883 6883 6883 6883 6883
+#> child 7533 7533 7533 7533 7533
+#> main  7533 7533 7533 7533 7533
 
 # Comparison
 f <- function(n = 5, workers = 0) {

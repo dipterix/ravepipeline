@@ -2,6 +2,37 @@
 
 ## ravepipeline (development version)
 
+- Reading pipeline results no longer stops at the question `targets`
+  1.12.1 asks before running `tar_format()` code, which every RAVE
+  target uses.
+  [`pipeline_read()`](http://dipterix.org/ravepipeline/reference/rave-pipeline.md),
+  [`pipeline_eval()`](http://dipterix.org/ravepipeline/reference/rave-pipeline.md),
+  [`pipeline_debug()`](http://dipterix.org/ravepipeline/reference/rave-pipeline.md)
+  and pipeline runs set `TAR_ASK` to `"false"` while they run and
+  restore it afterwards. Before, interactive sessions showed a menu for
+  every target read, and other sessions (background jobs, `Rscript`)
+  silently read `NULL`
+- Pipelines use their own `_targets.yaml` even when the session sets
+  `TAR_CONFIG`: while a pipeline is active, `TAR_CONFIG` is set to
+  `"_targets.yaml"` in the pipeline folder and restored afterwards.
+  Before, a `TAR_CONFIG` set for other `targets` projects made pipelines
+  fail to run and reads return `NULL`, wrote the pipeline settings into
+  that other file, and building a pipeline deleted its own
+  `_targets.yaml`
+- Reading a pipeline that has not run yet no longer prints the “No local
+  metadata” message of `targets`:
+  [`pipeline_read()`](http://dipterix.org/ravepipeline/reference/rave-pipeline.md),
+  [`pipeline_eval()`](http://dipterix.org/ravepipeline/reference/rave-pipeline.md)
+  and
+  [`pipeline_debug()`](http://dipterix.org/ravepipeline/reference/rave-pipeline.md)
+  set `TAR_WARN` to `"false"` while they read. A failed pipeline run no
+  longer leaves `TAR_WARN` set to `"false"` for the rest of the session,
+  which hid those messages and warnings of `targets` in other projects
+- When a pipeline run with `async = TRUE` fails, its promise is now
+  rejected with the error of the run, so handlers such as
+  `ravedash::error_notification()` show the error of the failed target.
+  The promise used to be rejected with an internal function, and no
+  notification was shown
 - Added `RAVEPipelineAnalysis`, a small class for writing one analysis
   as plain functions (input, `shiny` server, `preprocess`, `analyze`,
   `visualize`) that the `RAVE` dashboard or a pipeline runs. The

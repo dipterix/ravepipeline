@@ -60,13 +60,21 @@ A list of functions to control the progress bar
 
 # Naive example
 progress <- rave_progress(title = "progress", max = 10)
-#>                                                                                 ▶ [progress]: initializing...
+#>                                                                                 
+▶ [progress]: initializing...
+
 progress$inc("job 1")
-#>                                                                                 → [progress]: job 1 (10%)
+#>                                                                                 
+→ [progress]: job 1 (10%)
+
 progress$inc("job 2")
-#>                                                                                 → [progress]: job 2 (20%)
+#>                                                                                 
+→ [progress]: job 2 (20%)
+
 progress$close()
-#>                                                                                 ■ 
+#>                                                                                 
+■ 
+
 
 # Within function
 slow_sum <- function(n = 11) {
@@ -82,19 +90,45 @@ slow_sum <- function(n = 11) {
 }
 
 slow_sum()
-#>                                                                                 ▶ [progress]: initializing...
-#>                                                                                 → [progress]: adding 1 (9%)
-#>                                                                                 → [progress]: adding 2 (18%)
-#>                                                                                 → [progress]: adding 3 (27%)
-#>                                                                                 → [progress]: adding 4 (36%)
-#>                                                                                 → [progress]: adding 5 (45%)
-#>                                                                                 → [progress]: adding 6 (55%)
-#>                                                                                 → [progress]: adding 7 (64%)
-#>                                                                                 → [progress]: adding 8 (73%)
-#>                                                                                 → [progress]: adding 9 (82%)
-#>                                                                                 → [progress]: adding 10 (91%)
-#>                                                                                 → [progress]: adding 11 (100%)
-#>                                                                                 ■ 
+#>                                                                                 
+▶ [progress]: initializing...
+
+#>                                                                                 
+→ [progress]: adding 1 (9%)
+
+#>                                                                                 
+→ [progress]: adding 2 (18%)
+
+#>                                                                                 
+→ [progress]: adding 3 (27%)
+
+#>                                                                                 
+→ [progress]: adding 4 (36%)
+
+#>                                                                                 
+→ [progress]: adding 5 (45%)
+
+#>                                                                                 
+→ [progress]: adding 6 (55%)
+
+#>                                                                                 
+→ [progress]: adding 7 (64%)
+
+#>                                                                                 
+→ [progress]: adding 8 (73%)
+
+#>                                                                                 
+→ [progress]: adding 9 (82%)
+
+#>                                                                                 
+→ [progress]: adding 10 (91%)
+
+#>                                                                                 
+→ [progress]: adding 11 (100%)
+
+#>                                                                                 
+■ 
+
 
 
 ```

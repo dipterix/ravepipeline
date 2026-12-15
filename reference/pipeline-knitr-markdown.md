@@ -95,8 +95,8 @@ configure_knitr("R")
 #>     })
 #>     rave_knitr_build(targets, make_file)
 #> }
-#> <bytecode: 0x55e93aece198>
-#> <environment: 0x55e93aed0710>
+#> <bytecode: 0x56d3c44f80c0>
+#> <environment: 0x56d3c44f5ad8>
 
 if (FALSE) { # \dontrun{
 

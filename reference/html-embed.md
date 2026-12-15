@@ -36,7 +36,7 @@ html_embed_write(
 - parse_json:
 
   logical; when `TRUE` (default) JSON entries are parsed with
-  [`jsonlite::fromJSON`](https://jeroen.r-universe.dev/jsonlite/reference/fromJSON.html)
+  [`jsonlite::fromJSON`](https://rdrr.io/pkg/jsonlite/man/fromJSON.html)
   before being returned.
 
 - update:
@@ -131,7 +131,7 @@ html_embed_write(
 manifest <- html_embed_read(html_file)
 print(manifest)
 #> <HTML Embed Manifest>
-#> Path: /tmp/Rtmp5PQESl/file1ae357e62ba3.html
+#> Path: /tmp/Rtmpxl1IMY/file1d6d78f6528c.html
 #> Data Names:
 #>   `data`
 #>   `meta`
