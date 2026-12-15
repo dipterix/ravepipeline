@@ -1,5 +1,11 @@
 # ravepipeline (development version)
 
+* Reading pipeline results no longer stops at the question `targets` 1.12.1
+  asks before running `tar_format()` code, which every RAVE target uses.
+  `pipeline_read()`, `pipeline_eval()`, `pipeline_debug()` and pipeline runs
+  set `TAR_ASK` to `"false"` while they run and restore it afterwards. Before,
+  interactive sessions showed a menu for every target read, and other sessions
+  (background jobs, `Rscript`) silently read `NULL`
 * Added `RAVEPipelineAnalysis`, a small class for writing one analysis as plain
   functions (input, `shiny` server, `preprocess`, `analyze`, `visualize`) that
   the `RAVE` dashboard or a pipeline runs. The analysis never stores a

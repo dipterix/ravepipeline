@@ -149,7 +149,9 @@ pipeline_debug <- function(
     ...t <- all_targets[[ii]]
     name <- get_target_name(...t)
     if (name %in% skip_names) {
-      v <- targets::tar_read_raw(name)
+      # `targets` (>= 1.12.1) asks whether to trust the data store before it
+      # runs `tar_format()` code
+      v <- with_envvar(c(TAR_ASK = "false"), targets::tar_read_raw(name))
       assign(name, v, envir = env)
     } else {
 
@@ -378,7 +380,10 @@ pipeline_eval <- function(names, env = new.env(parent = parent.frame()),
   Sys.setenv("RAVE_PIPELINE_ACTIVE" = "true", "RAVE_WITH_PARALLEL" = "true")
   on.exit({ Sys.unsetenv(c("RAVE_PIPELINE_ACTIVE", "RAVE_WITH_PARALLEL")) }, add = TRUE, after = FALSE)
 
-  lapply(names, eval_target)
+  # `targets` (>= 1.12.1) asks whether to trust the data store before it runs
+  # `tar_format()` code. Unlike `tar_make()`, this evaluation does not set
+  # `TAR_ACTIVE`, so target code that reads other targets would be asked too.
+  with_envvar(c(TAR_ASK = "false"), lapply(names, eval_target))
   #
   #   if (length(missing_names)) {
   #     list2env(
@@ -824,7 +829,14 @@ pipeline_read <- function(
 
   re <- structure(lapply(var_names, function(vn) {
     tryCatch({
-      targets::tar_read_raw(name = vn, branches = branches, meta = meta)
+      # `targets` (>= 1.12.1) asks whether to trust the data store before it
+      # runs `tar_format()` code, which RAVE targets use; without this, an
+      # interactive session shows a menu for each target, and other sessions
+      # get `ifnotfound`
+      with_envvar(
+        c(TAR_ASK = "false"),
+        targets::tar_read_raw(name = vn, branches = branches, meta = meta)
+      )
     }, error = function(e) {
       ifnotfound
     })

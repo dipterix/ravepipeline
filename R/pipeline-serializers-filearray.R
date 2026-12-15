@@ -50,7 +50,9 @@ tfmtreg_filearray <- function() {
         env <- new.env(parent = globalenv())
         lapply(target_depends, function(name) {
           delayedAssign(name, {
-            targets::tar_read_raw(name = name)
+            # `targets` (>= 1.12.1) asks whether to trust the data store
+            # before it runs `tar_format()` code
+            with_envvar(c(TAR_ASK = "false"), targets::tar_read_raw(name = name))
           }, assign.env = env)
           return()
         })

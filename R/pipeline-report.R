@@ -236,6 +236,7 @@ pipeline_report_generate <- function(
 
   envvars <- list(
     TAR_WARN = "false",
+    TAR_ASK = "false",
     SHIDASHI_USING_MCP = Sys.getenv("SHIDASHI_USING_MCP", unset = "")
   )
   try(silent = TRUE, {

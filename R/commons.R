@@ -316,6 +316,44 @@ with_pandoc_safe_environment <- function(code) {
   force(code)
 }
 
+# Runs `code` with environment variables set, then restores them, also on
+# error. `new` is a named vector or list; an `NA` value unsets that variable
+# while `code` runs. A variable that was unset or empty ("") before is unset
+# afterwards; otherwise its old value comes back. Same idea as
+# `withr::with_envvar()`; `withr` is not a dependency.
+with_envvar <- function(new, code) {
+  new <- unlist(new)
+  if (!length(new)) {
+    return(force(code))
+  }
+  nms <- names(new)
+  if (length(nms) != length(new) || anyNA(nms) || !all(nzchar(nms))) {
+    stop("`new` must be a named vector of environment variables.")
+  }
+  new <- structure(as.character(new), names = nms)
+  new <- new[!duplicated(nms, fromLast = TRUE)]
+  old <- Sys.getenv(names(new), names = TRUE)
+  old[!nzchar(old)] <- NA_character_
+  on.exit({
+    set_envvar(old)
+  }, add = TRUE, after = FALSE)
+  set_envvar(new)
+  force(code)
+}
+
+# Sets the environment variables in the named character vector `envs`; an `NA`
+# value unsets that variable
+set_envvar <- function(envs) {
+  unset <- is.na(envs)
+  if (any(unset)) {
+    Sys.unsetenv(names(envs)[unset])
+  }
+  if (any(!unset)) {
+    do.call("Sys.setenv", as.list(envs[!unset]))
+  }
+  invisible()
+}
+
 get_pandoc_version <- function(pandoc_dir) {
   path <- file.path(pandoc_dir, "pandoc")
   if (identical(get_os(), "windows")) {

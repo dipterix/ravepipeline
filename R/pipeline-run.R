@@ -127,7 +127,10 @@ pipeline_run <- function(
         }
 
         # Make sure the temporary folder exists
-        tryCatch(
+        # `targets` (>= 1.12.1) asks whether to trust the data store before it
+        # runs `tar_format()` code, which RAVE targets use: skip the question
+        # while the pipeline builds (worker processes inherit the variable)
+        ns$with_envvar(c(TAR_ASK = "false"), tryCatch(
           expr = {
             ns$pipeline_clean(destroy = "process")
             if ( use_local ) {
@@ -149,7 +152,7 @@ pipeline_run <- function(
             Sys.unsetenv(c("RAVE_PIPELINE_ACTIVE", "RAVE_WITH_PARALLEL"))
             stop(ns$sanitize_target_error(e))
           }
-        )
+        ))
       })
 
       warn_table <- as.data.frame(targets::tar_meta(fields = warnings, complete_only = TRUE))
@@ -253,12 +256,14 @@ sanitize_target_error <- function(e) {
     } else {
       tar_warn <- Sys.getenv("TAR_WARN", unset = "N/A")
       Sys.setenv("TAR_WARN" = "false")
-      if (!identical(tar_warn, "N/A")) {
-        on.exit({
-          Sys.setenv("TAR_WARN" = tar_warn)
-        })
-      }
-      tryCatch({
+      on.exit({
+          if (!identical(tar_warn, "N/A")) {
+            Sys.setenv("TAR_WARN" = tar_warn)
+          }
+      })
+      # `targets` (>= 1.12.1) asks whether to trust the data store before it
+      # runs `tar_format()` code
+      with_envvar(c(TAR_ASK = "false"), tryCatch({
         err_table <- targets::tar_meta(fields = "error", complete_only = TRUE)
         # The metadata keeps each target's last error until it runs again:
         # keep only the targets that errored in this run
@@ -273,7 +278,7 @@ sanitize_target_error <- function(e) {
           
           e$message <- sprintf("Possible issue: %s", paste(errors, collapse = "; "))
         }
-      }, error = function(...) {})
+      }, error = function(...) {}))
 
     }
   }
@@ -389,7 +394,10 @@ pipeline_run_bare <- function(
       Sys.setenv("RAVE_PIPELINE_ACTIVE" = "true", "RAVE_WITH_PARALLEL" = "true")
       on.exit({ Sys.unsetenv(c("RAVE_PIPELINE_ACTIVE", "RAVE_WITH_PARALLEL")) }, add = TRUE, after = FALSE)
 
-      tryCatch(
+      # `targets` (>= 1.12.1) asks whether to trust the data store before it
+      # runs `tar_format()` code, which RAVE targets use: skip the question
+      # while the pipeline builds (worker processes inherit the variable)
+      with_envvar(c(TAR_ASK = "false"), tryCatch(
         expr = {
 
           if (isTRUE(utils::compareVersion(as.character(utils::packageVersion("targets")), "1.11.1") >= 0)) {
@@ -424,7 +432,7 @@ pipeline_run_bare <- function(
           # }
           stop(sanitize_target_error(e))
         }
-      )
+      ))
     })
     warn_table <- as.data.frame(targets::tar_meta(fields = warnings, complete_only = TRUE))
     if ( nrow(warn_table) ) {
