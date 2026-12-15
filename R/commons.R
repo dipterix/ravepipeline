@@ -322,16 +322,10 @@ with_pandoc_safe_environment <- function(code) {
 # afterwards; otherwise its old value comes back. Same idea as
 # `withr::with_envvar()`; `withr` is not a dependency.
 with_envvar <- function(new, code) {
-  new <- unlist(new)
+  new <- as_envvars(new)
   if (!length(new)) {
     return(force(code))
   }
-  nms <- names(new)
-  if (length(nms) != length(new) || anyNA(nms) || !all(nzchar(nms))) {
-    stop("`new` must be a named vector of environment variables.")
-  }
-  new <- structure(as.character(new), names = nms)
-  new <- new[!duplicated(nms, fromLast = TRUE)]
   old <- Sys.getenv(names(new), names = TRUE)
   old[!nzchar(old)] <- NA_character_
   on.exit({
@@ -339,6 +333,45 @@ with_envvar <- function(new, code) {
   }, add = TRUE, after = FALSE)
   set_envvar(new)
   force(code)
+}
+
+# Sets environment variables until the function that runs in `envir` exits (by
+# default, the function that called `local_envvar()`), then restores them,
+# also on error. Same rules as `with_envvar()`, and the same idea as
+# `withr::local_envvar()`: the restore is added to the exit code of that
+# function, ahead of the exit code it already has, so that two calls in one
+# function restore the oldest values last. The restore calls a function
+# defined here, so it also works in functions that cannot see the internals
+# of this package, such as the functions that run in `callr` children.
+local_envvar <- function(new, envir = parent.frame()) {
+  new <- as_envvars(new)
+  if (!length(new)) {
+    return(invisible())
+  }
+  old <- Sys.getenv(names(new), names = TRUE)
+  old[!nzchar(old)] <- NA_character_
+  restore <- as.call(list(function() {
+    set_envvar(old)
+  }))
+  do.call(on.exit, list(restore, add = TRUE, after = FALSE), envir = envir)
+  set_envvar(new)
+  invisible()
+}
+
+# Checks the environment variables given to `with_envvar()` or
+# `local_envvar()`, and returns them as a named character vector in which the
+# last of duplicated names wins
+as_envvars <- function(new) {
+  new <- unlist(new)
+  if (!length(new)) {
+    return(character(0))
+  }
+  nms <- names(new)
+  if (length(nms) != length(new) || anyNA(nms) || !all(nzchar(nms))) {
+    stop("`new` must be a named vector of environment variables.")
+  }
+  new <- structure(as.character(new), names = nms)
+  new[!duplicated(nms, fromLast = TRUE)]
 }
 
 # Sets the environment variables in the named character vector `envs`; an `NA`

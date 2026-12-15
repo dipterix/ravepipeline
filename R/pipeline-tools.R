@@ -69,6 +69,13 @@ activate_pipeline <- function(pipe_dir = Sys.getenv("RAVE_PIPELINE", "."),
       }), add = TRUE, after = TRUE
     ), envir = parent_frame)
 
+    # `targets` reads its configuration from the file that `TAR_CONFIG` names.
+    # An active pipeline names its own `_targets.yaml` (in the pipeline folder,
+    # the working directory), in case the user set `TAR_CONFIG` for their own
+    # projects, or `targets` changes its default. Restored when the function
+    # that activated the pipeline exits.
+    local_envvar(c(TAR_CONFIG = "_targets.yaml"), envir = parent_frame)
+
   }
 
   tmpenv <- new.env(parent = globalenv())
@@ -150,8 +157,12 @@ pipeline_debug <- function(
     name <- get_target_name(...t)
     if (name %in% skip_names) {
       # `targets` (>= 1.12.1) asks whether to trust the data store before it
-      # runs `tar_format()` code
-      v <- with_envvar(c(TAR_ASK = "false"), targets::tar_read_raw(name))
+      # runs `tar_format()` code; `TAR_WARN` hides the message `targets` shows
+      # when the pipeline has not run yet
+      v <- with_envvar(
+        c(TAR_ASK = "false", TAR_WARN = "false"),
+        targets::tar_read_raw(name)
+      )
       assign(name, v, envir = env)
     } else {
 
@@ -322,7 +333,12 @@ pipeline_eval <- function(names, env = new.env(parent = parent.frame()),
 
   missing_key <- new.env()
 
-  meta <- targets::tar_meta(store = targets::tar_config_get("store"))
+  # `TAR_WARN` hides the message `targets` shows when the pipeline has not run
+  # yet
+  meta <- with_envvar(
+    c(TAR_WARN = "false"),
+    targets::tar_meta(store = targets::tar_config_get("store"))
+  )
 
   eval_target <- function(name) {
 
@@ -383,7 +399,12 @@ pipeline_eval <- function(names, env = new.env(parent = parent.frame()),
   # `targets` (>= 1.12.1) asks whether to trust the data store before it runs
   # `tar_format()` code. Unlike `tar_make()`, this evaluation does not set
   # `TAR_ACTIVE`, so target code that reads other targets would be asked too.
-  with_envvar(c(TAR_ASK = "false"), lapply(names, eval_target))
+  # `TAR_WARN` hides the message `targets` shows when the pipeline has not run
+  # yet.
+  with_envvar(
+    c(TAR_ASK = "false", TAR_WARN = "false"),
+    lapply(names, eval_target)
+  )
   #
   #   if (length(missing_names)) {
   #     list2env(
@@ -824,7 +845,12 @@ pipeline_read <- function(
   args <- list(...)
   meta <- args$meta
   if (!is.data.frame(meta)) {
-    meta <- targets::tar_meta(store = targets::tar_config_get("store"))
+    # `TAR_WARN` hides the message `targets` shows when the pipeline has not
+    # run yet
+    meta <- with_envvar(
+      c(TAR_WARN = "false"),
+      targets::tar_meta(store = targets::tar_config_get("store"))
+    )
   }
 
   re <- structure(lapply(var_names, function(vn) {
@@ -832,9 +858,9 @@ pipeline_read <- function(
       # `targets` (>= 1.12.1) asks whether to trust the data store before it
       # runs `tar_format()` code, which RAVE targets use; without this, an
       # interactive session shows a menu for each target, and other sessions
-      # get `ifnotfound`
+      # get `ifnotfound`. `TAR_WARN`: as above
       with_envvar(
-        c(TAR_ASK = "false"),
+        c(TAR_ASK = "false", TAR_WARN = "false"),
         targets::tar_read_raw(name = vn, branches = branches, meta = meta)
       )
     }, error = function(e) {

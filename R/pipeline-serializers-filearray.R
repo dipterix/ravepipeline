@@ -51,8 +51,12 @@ tfmtreg_filearray <- function() {
         lapply(target_depends, function(name) {
           delayedAssign(name, {
             # `targets` (>= 1.12.1) asks whether to trust the data store
-            # before it runs `tar_format()` code
-            with_envvar(c(TAR_ASK = "false"), targets::tar_read_raw(name = name))
+            # before it runs `tar_format()` code; `TAR_WARN` hides the
+            # message it shows when the pipeline has not run yet
+            with_envvar(
+              c(TAR_ASK = "false", TAR_WARN = "false"),
+              targets::tar_read_raw(name = name)
+            )
           }, assign.env = env)
           return()
         })

@@ -182,9 +182,41 @@ run_vanilla <- function(pipe_dir, ...) {
   quietly(pipeline_run_bare(pipe_dir, scheduler = "none", type = "vanilla", ...))
 }
 
-# The variables that a pipeline run sets only while it runs
+# The variables that ravepipeline sets only while it runs or reads a pipeline,
+# with their values now (`NA` when unset)
 envvars_after_run <- function() {
-  Sys.getenv(c("TAR_ASK", "RAVE_PIPELINE_ACTIVE"), unset = NA)
+  Sys.getenv(
+    c("TAR_ASK", "TAR_CONFIG", "TAR_WARN", "RAVE_PIPELINE_ACTIVE"),
+    unset = NA, names = TRUE
+  )
+}
+
+# Expects every variable that `envvars_after_run()` returned to be unset, as
+# the tests start with them unset
+expect_envvars_unset <- function(after) {
+  still_set <- after[!is.na(after)]
+  testthat::expect(
+    length(still_set) == 0L,
+    sprintf(
+      "Still set after ravepipeline returned: %s",
+      paste(sprintf("%s = \"%s\"", names(still_set), still_set), collapse = ", ")
+    )
+  )
+}
+
+# Runs `expr` without output, and returns its value with the messages and
+# warnings that `targets` signaled (their class is "tar_condition_targets")
+collect_targets_notices <- function(expr) {
+  notices <- character(0)
+  value <- withCallingHandlers(
+    quietly(expr),
+    tar_condition_targets = function(cnd) {
+      if (inherits(cnd, c("message", "warning"))) {
+        notices <<- c(notices, conditionMessage(cnd))
+      }
+    }
+  )
+  list(value = value, notices = notices)
 }
 
 # The error that `expr` raises, or `NULL` when it raises none. Output and

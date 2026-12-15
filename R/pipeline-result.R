@@ -216,7 +216,8 @@ PipelineResult <- R6::R6Class(
               if (isTRUE(continue)) {
                 later::later(callback, delay = self$check_interval)
               } else {
-                reject(callback)
+                # `continue` is the error that stopped the process
+                reject(continue)
                 return()
               }
             }

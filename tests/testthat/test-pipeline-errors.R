@@ -63,7 +63,7 @@ test_that("the error of a failing target reaches the error of each pipeline run"
   )
   expect_identical(res$status, "errored")
   # Set only while the pipeline runs, also when it fails
-  expect_identical(unname(res$after), c(NA_character_, NA_character_))
+  expect_envvars_unset(res$after)
 })
 
 test_that("pipeline_eval() raises the error of a failing target", {
@@ -162,7 +162,7 @@ test_that("logger_error_condition() passes on the error of the target, which das
   expect_match(paste(res$shown$message, collapse = "\n"), target_error, fixed = TRUE)
 })
 
-test_that("an asynchronous run stops its background process with the error of the target", {
+test_that("an asynchronous run rejects its promise with the error of the target", {
   skip_on_cran()
   skip_if_not_installed("later")
   res <- with_user_bare_pipeline(specs = failing_specs(), function(pipe_dir) {
@@ -189,7 +189,14 @@ test_that("an asynchronous run stops its background process with the error of th
       settled = settled,
       status = result$status,
       process_error = process_error,
-      shown = quietly(logger_error_condition(process_error))
+      # The module passes the reason to `ravedash::error_notification()`, which
+      # shows the `message` of what `logger_error_condition()` returns
+      shown = tryCatch(
+        quietly(logger_error_condition(settled$reason)),
+        error = function(e) {
+          e
+        }
+      )
     )
   })
   expect_identical(res$settled$state, "rejected")
@@ -197,7 +204,9 @@ test_that("an asynchronous run stops its background process with the error of th
   expect_target_error(
     res$process_error, target_error, "the process of pipeline_run(async = TRUE)"
   )
-  # What `ravedash::error_notification()` shows for this error
+  expect_target_error(
+    res$settled$reason, target_error, "the promise of pipeline_run(async = TRUE)"
+  )
   expect_match(paste(res$shown$message, collapse = "\n"), target_error, fixed = TRUE)
 })
 

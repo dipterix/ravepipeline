@@ -254,16 +254,10 @@ sanitize_target_error <- function(e) {
       msg <- gsub("Last error traceback:.*$", "", msg)
       e$message <- trimws(msg)
     } else {
-      tar_warn <- Sys.getenv("TAR_WARN", unset = "N/A")
-      Sys.setenv("TAR_WARN" = "false")
-      on.exit({
-          if (!identical(tar_warn, "N/A")) {
-            Sys.setenv("TAR_WARN" = tar_warn)
-          }
-      })
       # `targets` (>= 1.12.1) asks whether to trust the data store before it
-      # runs `tar_format()` code
-      with_envvar(c(TAR_ASK = "false"), tryCatch({
+      # runs `tar_format()` code; `TAR_WARN` hides the message `targets` shows
+      # when the pipeline has no metadata
+      with_envvar(c(TAR_ASK = "false", TAR_WARN = "false"), tryCatch({
         err_table <- targets::tar_meta(fields = "error", complete_only = TRUE)
         # The metadata keeps each target's last error until it runs again:
         # keep only the targets that errored in this run
