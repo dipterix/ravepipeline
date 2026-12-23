@@ -9,6 +9,7 @@ default_settings <- local({
       defaults[["raw_data_dir"]] <- "~/rave_data/raw_dir/"
       defaults[["data_dir"]] <- "~/rave_data/data_dir/"
       defaults[["bids_data_dir"]] <- "~/rave_data/bids_dir/"
+      defaults[["comment_dir"]] <- "~/rave_data/comment_dir/"
       defaults[["file_structure"]] <- "native"
 
       # Not validated (but not recommended to change)
@@ -102,6 +103,14 @@ validate_settings <- function(s = fastmap2(), ns_check = TRUE) {
     bids_dir <- d[["bids_data_dir"]]
   }
   s[["bids_data_dir"]] <- normalizePath(bids_dir, mustWork = FALSE)
+
+  # ------------- RAVE data path --------------
+  comment_dir <- s[["comment_dir"]]
+  if (length(comment_dir) != 1 || !isTRUE(is.character(comment_dir)) || comment_dir %in% c("", ".", "/")) {
+    warning("comment_dir should be a length 1 character to root of the comment directories")
+    comment_dir <- d[["comment_dir"]]
+  }
+  s[["comment_dir"]] <- normalizePath(comment_dir, mustWork = FALSE)
 
   # ------------- File structure: BIDS/native --------------
   file_structure <- s[["file_structure"]]
