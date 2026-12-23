@@ -126,7 +126,7 @@ raveio_getopt()
 #> [1] "N27"
 #> 
 #> $session_string
-#> [1] "e84e84532314239"
+#> [1] "b6fcd55065b9fb4"
 #> 
 #> $py_virtualenv
 #> [1] ""
@@ -147,7 +147,7 @@ raveio_getopt()
 #> [1] "America/Chicago"
 #> 
 #> $max_mem
-#> 15.6074714660645
+#> 15.6074409484863
 #> $disable_fork_clusters
 #> [1] FALSE
 #> 
@@ -183,6 +183,9 @@ raveio_getopt()
 #> 
 #> $file_structure
 #> [1] "native"
+#> 
+#> $comment_dir
+#> [1] "/home/runner/rave_data/comment_dir/"
 #> 
 #> $bids_data_dir
 #> [1] "/home/runner/rave_data/bids_dir/"

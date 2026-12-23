@@ -131,7 +131,7 @@ html_embed_write(
 manifest <- html_embed_read(html_file)
 print(manifest)
 #> <HTML Embed Manifest>
-#> Path: /tmp/Rtmpxl1IMY/file1d6d78f6528c.html
+#> Path: /tmp/Rtmpnydz1D/file1965698468a8.html
 #> Data Names:
 #>   `data`
 #>   `meta`
