@@ -768,19 +768,26 @@ pipeline_fork <- function(
   dir_create2(dest)
   dest <- normalizePath(dest, mustWork = TRUE)
 
-  # Copy the files
-  lapply(fs, function(file) {
-    src_path <- file.path(src, file)
-    dst_path <- file.path(dest, file)
-    dir_create2(dirname(dst_path))
+  # Copying a file onto itself empties it, so stop before touching any file. A
+  # pipeline that saves itself to a subject would do this when that saved copy
+  # runs: `src` is then ".", the same folder as `dest`
+  if (normalizePath(src, mustWork = TRUE) == dest) {
+    stop("pipeline_fork: `dest` must not be the folder of the pipeline itself (`src`)")
+  }
+
+  # Copy all files of a folder at once: into a folder, R copies each file in one
+  # step; from file to file it takes several, which is slow on Windows
+  dst_dirs <- dirname(file.path(dest, fs))
+  for (dst_dir in unique(dst_dirs)) {
+    dir_create2(dst_dir)
     file.copy(
-      from = src_path,
-      to = dst_path,
+      from = file.path(src, fs[dst_dirs == dst_dir]),
+      to = dst_dir,
       overwrite = TRUE,
       recursive = FALSE,
       copy.date = TRUE
     )
-  })
+  }
 
   # gather fork information
   fork_info <- tryCatch({

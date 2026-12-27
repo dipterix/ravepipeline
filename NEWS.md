@@ -1,5 +1,14 @@
 # ravepipeline (development version)
 
+* New `RAVE` sessions start faster, above all on `Windows`. `pipeline_find()`
+  and `pipeline_list()` copy each file of an installed pipeline once; they used
+  to copy the whole pipeline again for every item in its folder.
+  `pipeline_fork()` copies all files of a folder at once rather than one by one,
+  which also makes saving a pipeline to a subject faster
+* `pipeline_fork()` stops with an error when `dest` is the folder of the
+  pipeline itself. With a relative `src`, such as the default `"."`, it used to
+  empty every file of the pipeline without a message, for example when the
+  reference pipeline saved with a subject was run again
 * Reading pipeline results no longer stops at the question `targets` 1.12.1
   asks before running `tar_format()` code, which every RAVE target uses.
   `pipeline_read()`, `pipeline_eval()`, `pipeline_debug()` and pipeline runs
