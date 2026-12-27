@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ravepipeline</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.18</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.19</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -34,7 +34,10 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="ravepipeline-development-version">ravepipeline (development version)<a class="anchor" aria-label="anchor" href="#ravepipeline-development-version"></a></h2>
-<ul><li>Reading pipeline results no longer stops at the question <code>targets</code> 1.12.1 asks before running <code>tar_format()</code> code, which every RAVE target uses. <code><a href="../reference/rave-pipeline.html">pipeline_read()</a></code>, <code><a href="../reference/rave-pipeline.html">pipeline_eval()</a></code>, <code><a href="../reference/rave-pipeline.html">pipeline_debug()</a></code> and pipeline runs set <code>TAR_ASK</code> to <code>"false"</code> while they run and restore it afterwards. Before, interactive sessions showed a menu for every target read, and other sessions (background jobs, <code>Rscript</code>) silently read <code>NULL</code>
+<ul><li>New <code>RAVE</code> sessions start faster, above all on <code>Windows</code>. <code><a href="../reference/rave-pipeline.html">pipeline_find()</a></code> and <code><a href="../reference/rave-pipeline.html">pipeline_list()</a></code> copy each file of an installed pipeline once; they used to copy the whole pipeline again for every item in its folder. <code><a href="../reference/rave-pipeline.html">pipeline_fork()</a></code> copies all files of a folder at once rather than one by one, which also makes saving a pipeline to a subject faster</li>
+<li>
+<code><a href="../reference/rave-pipeline.html">pipeline_fork()</a></code> stops with an error when <code>dest</code> is the folder of the pipeline itself. With a relative <code>src</code>, such as the default <code>"."</code>, it used to empty every file of the pipeline without a message, for example when the reference pipeline saved with a subject was run again</li>
+<li>Reading pipeline results no longer stops at the question <code>targets</code> 1.12.1 asks before running <code>tar_format()</code> code, which every RAVE target uses. <code><a href="../reference/rave-pipeline.html">pipeline_read()</a></code>, <code><a href="../reference/rave-pipeline.html">pipeline_eval()</a></code>, <code><a href="../reference/rave-pipeline.html">pipeline_debug()</a></code> and pipeline runs set <code>TAR_ASK</code> to <code>"false"</code> while they run and restore it afterwards. Before, interactive sessions showed a menu for every target read, and other sessions (background jobs, <code>Rscript</code>) silently read <code>NULL</code>
 </li>
 <li>Pipelines use their own <code>_targets.yaml</code> even when the session sets <code>TAR_CONFIG</code>: while a pipeline is active, <code>TAR_CONFIG</code> is set to <code>"_targets.yaml"</code> in the pipeline folder and restored afterwards. Before, a <code>TAR_CONFIG</code> set for other <code>targets</code> projects made pipelines fail to run and reads return <code>NULL</code>, wrote the pipeline settings into that other file, and building a pipeline deleted its own <code>_targets.yaml</code>
 </li>

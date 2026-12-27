@@ -126,7 +126,7 @@ raveio_getopt()
 #> [1] "N27"
 #> 
 #> $session_string
-#> [1] "b6fcd55065b9fb4"
+#> [1] "b33e29234433994"
 #> 
 #> $py_virtualenv
 #> [1] ""
@@ -147,7 +147,7 @@ raveio_getopt()
 #> [1] "America/Chicago"
 #> 
 #> $max_mem
-#> 15.6074409484863
+#> 15.6084098815918
 #> $disable_fork_clusters
 #> [1] FALSE
 #> 
